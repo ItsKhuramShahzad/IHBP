@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css"><style>
+body{margin:0;padding:24px;background:var(--bg);font-family:var(--font-sans)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.14em}
+.pill-ladies{background:var(--ihb-pink);color:var(--ihb-charcoal)}
+.pill-gents{background:var(--ihb-charcoal);color:var(--ihb-cream)}
+.pill-package{background:var(--ihb-gold);color:var(--ihb-black)}
+.pill-bridal{background:var(--ihb-pink-deep);color:#fff}
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;font-family:var(--font-sans)}
+.status::before{content:"";width:6px;height:6px;border-radius:50%}
+.s-pending{background:#FFF6E6;color:#8a6116}.s-pending::before{background:#C28A2A}
+.s-confirmed{background:#EAF3E8;color:#2F5A2A}.s-confirmed::before{background:#4F7A4A}
+.s-completed{background:#E8EEF5;color:#3A4D66}.s-completed::before{background:#6E7C8E}
+.s-cancelled{background:#F5E6E6;color:#7E1C19}.s-cancelled::before{background:#B0413E}
+.s-noshow{background:#EFEBE6;color:#5A4F40}.s-noshow::before{background:#8A8082}
+</style></head><body>
+<div class="row" style="margin-bottom:16px">
+  <span class="pill pill-ladies">Ladies</span>
+  <span class="pill pill-gents">Gents</span>
+  <span class="pill pill-package">Package</span>
+  <span class="pill pill-bridal">Bridal</span>
+</div>
+<div class="row">
+  <span class="status s-pending">Pending</span>
+  <span class="status s-confirmed">Confirmed</span>
+  <span class="status s-completed">Completed</span>
+  <span class="status s-cancelled">Cancelled</span>
+  <span class="status s-noshow">No-show</span>
+</div>
+</body></html>

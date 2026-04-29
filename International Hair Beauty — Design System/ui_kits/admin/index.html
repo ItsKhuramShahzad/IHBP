@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>IHB — Admin Dashboard UI Kit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" href="../../colors_and_type.css"/>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ihb-cream-soft);font-family:var(--font-sans);color:var(--fg-1)}
+  .layout{display:flex;min-height:100vh}
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="AdminComponents.jsx"></script>
+
+<script type="text/babel">
+const App = () => {
+  const [view, setView] = React.useState("dashboard");
+  const titles = {
+    dashboard:["Dashboard","Today, 12 May 2026 · 14 appointments scheduled"],
+    appointments:["Appointments","All bookings across staff and dates"],
+    services:["Services","Manage your service catalog"],
+  };
+  const [t,sub] = titles[view] || titles.dashboard;
+  return (
+    <div className="layout" data-screen-label={`Admin / ${view}`}>
+      <Sidebar active={view} onNav={setView}/>
+      <main className="main">
+        <Topbar title={t} subtitle={sub}/>
+        {view==="dashboard" && <Dashboard/>}
+        {view==="appointments" && <AppointmentsTable/>}
+        {view==="services" && <ServicesAdmin/>}
+        {!["dashboard","appointments","services"].includes(view) && (
+          <div style={{padding:64,textAlign:"center",color:"var(--fg-3)"}}>
+            <div style={{fontFamily:"var(--font-serif-2)",fontStyle:"italic",fontSize:24,color:"var(--fg-2)",marginBottom:12}}>This module follows the same pattern.</div>
+            <div style={{fontSize:13}}>Switch to Dashboard, Appointments, or Services to preview.</div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
