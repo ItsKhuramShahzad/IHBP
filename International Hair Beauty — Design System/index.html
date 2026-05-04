@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>IHBP — International Hair Beauty Parlor</title>
+<link rel="stylesheet" href="site/tokens.css"/>
+<style>
+  html, body { margin: 0; padding: 0; background: var(--ihb-bone); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* Canvas page chrome */
+  .page-wrap { min-height: 100vh; background: #f3efe8; padding: 0; }
+  .page-bar {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(247,243,235,0.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    padding: 14px 28px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .page-bar .brand {
+    font-family: var(--font-display);
+    font-size: 14px; letter-spacing: 0.18em;
+    color: var(--ihb-charcoal);
+  }
+  .page-bar .brand-italic {
+    font-family: var(--font-serif-2);
+    font-style: italic; font-weight: 500;
+    text-transform: none; letter-spacing: 0;
+    margin-left: 6px; color: var(--ihb-gold-deep);
+    font-size: 13px;
+  }
+  .view-tabs {
+    display: flex; gap: 4px; padding: 3px;
+    background: rgba(0,0,0,0.04); border-radius: 999px;
+  }
+  .view-tabs button {
+    border: none; background: transparent;
+    padding: 7px 16px; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--fg-2); cursor: pointer;
+    border-radius: 999px; transition: all .2s var(--ease-out);
+  }
+  .view-tabs button.active { background: var(--ihb-charcoal); color: var(--ihb-cream); }
+
+  .lang-toggle {
+    display: flex; gap: 0;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 4px; overflow: hidden;
+  }
+  .lang-toggle button {
+    border: none; background: #fff;
+    padding: 7px 14px; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; cursor: pointer; color: var(--fg-2);
+    transition: all .2s;
+  }
+  .lang-toggle button.active { background: var(--ihb-charcoal); color: var(--ihb-gold); }
+
+  .page-bar .meta {
+    margin-left: auto; font-size: 11px; color: var(--fg-3);
+    font-family: var(--font-mono); letter-spacing: 0.08em;
+  }
+
+  /* Stage container */
+  .stage { padding: 36px; min-height: calc(100vh - 60px); display: flex; align-items: flex-start; justify-content: center; }
+  .stage.canvas-mode { padding: 0; }
+
+  /* Full screen single view */
+  .single-view {
+    width: 100%; max-width: 1440px; margin: 0 auto;
+    background: var(--ihb-bone);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.12);
+    border-radius: 8px; overflow: hidden;
+  }
+
+  /* iframe-style scroll containers for framed views */
+  .frame-scroll {
+    width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden;
+    background: var(--ihb-bone);
+  }
+  .frame-scroll::-webkit-scrollbar { width: 6px; }
+  .frame-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+
+  /* Mobile container — clips Site to phone width inside ios frame */
+  .mobile-shell {
+    width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden;
+    background: var(--ihb-bone);
+    --mobile-scale: 0.74; /* shrink desktop layout into phone width */
+  }
+
+  [data-screen-label] { scroll-margin-top: 80px; }
+</style>
+
+<!-- React + Babel -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div class="page-wrap">
+  <div class="page-bar">
+    <div>
+      <span class="brand">INTERNATIONAL HAIR BEAUTY PARLOR</span>
+      <span class="brand-italic">redesign · 2026</span>
+    </div>
+    <div id="view-tabs-mount"></div>
+    <div id="lang-mount"></div>
+    <div class="meta">muzaffarabad · since 2014</div>
+  </div>
+  <div class="stage" id="stage"><div id="root"></div></div>
+</div>
+
+<!-- Component scripts -->
+<script type="text/babel" src="site/data.jsx"></script>
+<script type="text/babel" src="site/Icon.jsx"></script>
+<script type="text/babel" src="site/Auth.jsx"></script>
+<script type="text/babel" src="site/Chrome.jsx"></script>
+<script type="text/babel" src="site/Home.jsx"></script>
+<script type="text/babel" src="site/Pages.jsx"></script>
+<script type="text/babel" src="site/Booking.jsx"></script>
+<script type="text/babel" src="site/Site.jsx"></script>
+
+<script type="text/babel" src="site/macos-window.jsx"></script>
+<script type="text/babel" src="site/ios-frame.jsx"></script>
+<script type="text/babel" src="site/design-canvas.jsx"></script>
+<script type="text/babel" src="site/tweaks-panel.jsx"></script>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "view": "macos",
+  "lang": "en",
+  "showWhatsApp": true,
+  "homeOnly": false
+}/*EDITMODE-END*/;
+
+function App() {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [lang, setLang] = useState(tweaks.lang || "en");
+  const [view, setView] = useState(tweaks.view || "macos");
+  useEffect(() => { setLang(tweaks.lang); setView(tweaks.view); }, [tweaks.lang, tweaks.view]);
+
+  // Swap view tabs/lang controls into the page-bar — re-render every state change
+  useEffect(() => {
+    const tabsMount = document.getElementById("view-tabs-mount");
+    const langMount = document.getElementById("lang-mount");
+    if (tabsMount) {
+      if (!tabsMount._root) tabsMount._root = ReactDOM.createRoot(tabsMount);
+      tabsMount._root.render(<ViewTabs view={view} setView={(v)=>{setView(v); setTweak({view:v});}}/>);
+    }
+    if (langMount) {
+      if (!langMount._root) langMount._root = ReactDOM.createRoot(langMount);
+      langMount._root.render(<LangToggle lang={lang} setLang={(l)=>{setLang(l); setTweak({lang:l});}}/>);
+    }
+  }, [view, lang]);
+
+  // Toggle stage class for canvas-mode
+  useEffect(() => {
+    document.getElementById("stage").classList.toggle("canvas-mode", view === "canvas");
+  }, [view]);
+
+  return (
+    <>
+      {view === "fullscreen" && (
+        <div className="single-view">
+          <Site initialPage="home" lang={lang} setLangProp={setLang} tweaks={{showWA: tweaks.showWhatsApp}}/>
+        </div>
+      )}
+      {view === "macos" && <DesktopMockup lang={lang} setLang={setLang} tweaks={tweaks}/>}
+      {view === "ios" && <MobileMockup lang={lang} setLang={setLang} tweaks={tweaks}/>}
+      {view === "canvas" && <SideBySide lang={lang} setLang={setLang} tweaks={tweaks}/>}
+
+      <TweaksPanel title="Tweaks" subtitle="Live design controls">
+        <TweakSection title="Layout">
+          <TweakRadio label="View" value={tweaks.view} options={[
+            {value:"macos", label:"Desktop"},
+            {value:"ios", label:"Mobile"},
+            {value:"canvas", label:"Both"},
+            {value:"fullscreen", label:"Full bleed"}
+          ]} onChange={v=>setTweak({view:v})}/>
+        </TweakSection>
+        <TweakSection title="Language">
+          <TweakRadio label="Site language" value={tweaks.lang} options={[
+            {value:"en", label:"English"},
+            {value:"ur", label:"اردو · Urdu"}
+          ]} onChange={v=>setTweak({lang:v})}/>
+        </TweakSection>
+        <TweakSection title="Features">
+          <TweakToggle label="WhatsApp button" value={tweaks.showWhatsApp} onChange={v=>setTweak({showWhatsApp:v})}/>
+        </TweakSection>
+      </TweaksPanel>
+    </>
+  );
+}
+
+function ViewTabs({ view, setView }) {
+  return (
+    <div className="view-tabs">
+      {[["macos","Desktop"],["ios","Mobile"],["canvas","Both"],["fullscreen","Full"]].map(([k,l])=>(
+        <button key={k} className={view===k?"active":""} onClick={()=>setView(k)}>{l}</button>
+      ))}
+    </div>
+  );
+}
+function LangToggle({ lang, setLang }) {
+  return (
+    <div className="lang-toggle">
+      <button className={lang==="en"?"active":""} onClick={()=>setLang("en")}>EN</button>
+      <button className={lang==="ur"?"active":""} onClick={()=>setLang("ur")}>اردو</button>
+    </div>
+  );
+}
+
+function DesktopMockup({ lang, setLang, tweaks }) {
+  // 1280x800 macOS window with full site inside
+  return (
+    <div style={{padding:"24px 0 60px"}}>
+      <MacWindow width={1280} height={820} title="ihbp.pk">
+        <div className="frame-scroll">
+          <div style={{transform:"scale(1)",transformOrigin:"top left"}}>
+            <Site initialPage="home" lang={lang} setLangProp={setLang} tweaks={{showWA: tweaks.showWhatsApp}}/>
+          </div>
+        </div>
+      </MacWindow>
+    </div>
+  );
+}
+
+function MobileMockup({ lang, setLang, tweaks }) {
+  // Render desktop site at 1280px wide, then scale to fit phone (~362 inner)
+  const innerW = 1280;
+  const phoneInner = 362;
+  const scale = phoneInner / innerW;
+  return (
+    <div style={{padding:"24px 0 60px",display:"flex",justifyContent:"center"}}>
+      <IOSDevice width={402} height={874}>
+        <div className="frame-scroll" style={{paddingTop:0}}>
+          <div style={{
+            width: innerW, height: 874/scale,
+            transform: `scale(${scale})`, transformOrigin:"top left"
+          }}>
+            <Site initialPage="home" isMobile={true} lang={lang} setLangProp={setLang} tweaks={{showWA: tweaks.showWhatsApp}}/>
+          </div>
+        </div>
+      </IOSDevice>
+    </div>
+  );
+}
+
+function SideBySide({ lang, setLang, tweaks }) {
+  return (
+    <DesignCanvas>
+      <DCSection id="ihbp" title="IHBP — Site redesign" subtitle="Inspired by world-class salon sites: aesthetic editorial layout, real booking, multi-language">
+        <DCArtboard id="desktop" label="Desktop · macOS" width={1280} height={820}>
+          <MacWindow width={1280} height={820} title="ihbp.pk">
+            <div className="frame-scroll">
+              <Site initialPage="home" lang={lang} setLangProp={setLang} tweaks={{showWA: tweaks.showWhatsApp}}/>
+            </div>
+          </MacWindow>
+        </DCArtboard>
+        <DCArtboard id="mobile" label="Mobile · iPhone" width={402} height={874}>
+          <IOSDevice width={402} height={874}>
+            <div className="frame-scroll">
+              <div style={{width:1280, transform:"scale(0.283)", transformOrigin:"top left", height: 874/0.283}}>
+                <Site initialPage="home" isMobile={true} lang={lang} setLangProp={setLang} tweaks={{showWA: tweaks.showWhatsApp}}/>
+              </div>
+            </div>
+          </IOSDevice>
+        </DCArtboard>
+      </DCSection>
+    </DesignCanvas>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+</body>
+</html>
